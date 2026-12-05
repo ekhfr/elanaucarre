@@ -87,7 +87,10 @@ export default function TarifsPage() {
           <div className="grid md:grid-cols-3 gap-8 mt-12">
             <div className="text-center p-6">
               <Users className="mx-auto text-brand-blue mb-4" size={40} />
-              <h3 className="text-xl font-bold mb-2">Pour qui ?</h3>
+              <h3 className="text-xl font-bold mb-2"><p className="text-brand-gray">
+  Tous les niveaux du collège (6e à 3e) et du lycée (2de à Terminale). 
+  Groupes constitués par niveau et objectifs.
+</p></h3>
               <p className="text-brand-gray">Tous les niveaux, avec une spécialisation pour les élèves de 3e, 2de et 1re. Groupes constitués par niveau et objectifs.</p>
             </div>
             <div className="text-center p-6">
