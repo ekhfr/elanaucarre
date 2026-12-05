@@ -6,7 +6,7 @@ import { supabaseAuth } from "@/lib/supabase";
 import { 
   LogOut, Users, Calendar, TrendingUp, Filter, 
   Mail, Phone, BookOpen, Clock, CheckCircle, 
-  XCircle, AlertCircle, UserCheck 
+  XCircle, AlertCircle, UserCheck, Download, Search
 } from "lucide-react";
 
 type Preinscription = {
@@ -30,11 +30,17 @@ type Preinscription = {
 };
 
 const STATUTS = [
-  { value: "en_attente", label: "En attente", color: "bg-yellow-100 text-yellow-800", icon: Clock },
-  { value: "contacte", label: "Contacté", color: "bg-blue-100 text-blue-800", icon: Mail },
-  { value: "affecte", label: "Affecté", color: "bg-green-100 text-green-800", icon: CheckCircle },
-  { value: "archive", label: "Archivé", color: "bg-gray-100 text-gray-800", icon: XCircle },
+  { value: "en_attente", label: "En attente", color: "bg-yellow-100 text-yellow-800 border-yellow-300", icon: Clock },
+  { value: "contacte", label: "Contacté", color: "bg-blue-100 text-blue-800 border-blue-300", icon: Mail },
+  { value: "affecte", label: "Affecté", color: "bg-green-100 text-green-800 border-green-300", icon: CheckCircle },
+  { value: "archive", label: "Archivé", color: "bg-gray-100 text-gray-800 border-gray-300", icon: XCircle },
 ];
+
+const PARCOURS_LABELS: Record<string, string> = {
+  confiance: "Maths Confiance",
+  excellence: "Maths Excellence",
+  conseil: "Conseil",
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -44,6 +50,7 @@ export default function AdminDashboard() {
   const [filtreClasse, setFiltreClasse] = useState("");
   const [filtreStatut, setFiltreStatut] = useState("");
   const [filtreParcours, setFiltreParcours] = useState("");
+  const [recherche, setRecherche] = useState("");
 
   useEffect(() => {
     checkUser();
@@ -99,6 +106,13 @@ export default function AdminDashboard() {
     if (filtreClasse && p.eleves?.classe !== filtreClasse) return false;
     if (filtreStatut && p.statut !== filtreStatut) return false;
     if (filtreParcours && p.parcours !== filtreParcours) return false;
+    if (recherche) {
+      const searchLower = recherche.toLowerCase();
+      const matchNom = p.responsable_nom.toLowerCase().includes(searchLower);
+      const matchPrenom = p.eleves?.prenom?.toLowerCase().includes(searchLower);
+      const matchEmail = p.responsable_email.toLowerCase().includes(searchLower);
+      if (!matchNom && !matchPrenom && !matchEmail) return false;
+    }
     return true;
   });
 
@@ -109,12 +123,39 @@ export default function AdminDashboard() {
     affectes: preinscriptions.filter(p => p.statut === "affecte").length,
   };
 
+  const exportCSV = () => {
+    const headers = ["Date", "Prénom", "Classe", "Spécialité", "Parcours", "Responsable", "Email", "Téléphone", "Créneaux", "Besoins", "Statut"];
+    const rows = preinscriptionsFiltrees.map(p => [
+      new Date(p.created_at).toLocaleDateString("fr-FR"),
+      p.eleves?.prenom || "",
+      p.eleves?.classe || "",
+      p.eleves?.specialite || "",
+      PARCOURS_LABELS[p.parcours] || p.parcours,
+      p.responsable_nom,
+      p.responsable_email,
+      p.responsable_telephone,
+      p.creneaux?.join(", ") || "",
+      p.besoins?.join(", ") || "",
+      p.statut,
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map(row => row.map(cell => `"${cell}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `preinscriptions_${new Date().toISOString().split("T")[0]}.csv`;
+    link.click();
+  };
+
   if (!user) return null;
 
   return (
     <div className="min-h-screen bg-brand-petrole-pale">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-bold text-brand-petrole font-display">Dashboard Admin</h1>
@@ -122,7 +163,7 @@ export default function AdminDashboard() {
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center space-x-2 px-4 py-2 text-brand-anthracite hover:bg-gray-100 rounded-lg transition"
+            className="flex items-center space-x-2 px-4 py-2 text-brand-anthracite hover:bg-gray-100 rounded-lg transition border border-gray-300"
           >
             <LogOut size={18} />
             <span>Déconnexion</span>
@@ -131,7 +172,7 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats */}
+        {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatCard icon={Users} label="Total" value={stats.total} color="bg-brand-petrole" />
           <StatCard icon={Clock} label="En attente" value={stats.enAttente} color="bg-yellow-500" />
@@ -139,17 +180,29 @@ export default function AdminDashboard() {
           <StatCard icon={CheckCircle} label="Affectés" value={stats.affectes} color="bg-green-500" />
         </div>
 
-        {/* Filtres */}
+        {/* Filtres et Recherche */}
         <div className="bg-white p-6 rounded-2xl shadow-sm mb-6">
           <div className="flex items-center space-x-2 mb-4">
             <Filter size={20} className="text-brand-petrole" />
             <h2 className="text-lg font-bold text-brand-petrole font-display">Filtres</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-anthracite/50" size={18} />
+              <input
+                type="text"
+                placeholder="Rechercher..."
+                value={recherche}
+                onChange={(e) => setRecherche(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole focus:ring-2 focus:ring-brand-petrole/20 outline-none transition"
+              />
+            </div>
+
             <select
               value={filtreClasse}
               onChange={(e) => setFiltreClasse(e.target.value)}
-              className="px-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole outline-none"
+              className="px-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole outline-none bg-white"
             >
               <option value="">Toutes les classes</option>
               <option value="6e">6e</option>
@@ -166,7 +219,7 @@ export default function AdminDashboard() {
             <select
               value={filtreStatut}
               onChange={(e) => setFiltreStatut(e.target.value)}
-              className="px-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole outline-none"
+              className="px-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole outline-none bg-white"
             >
               <option value="">Tous les statuts</option>
               {STATUTS.map(s => (
@@ -177,7 +230,7 @@ export default function AdminDashboard() {
             <select
               value={filtreParcours}
               onChange={(e) => setFiltreParcours(e.target.value)}
-              className="px-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole outline-none"
+              className="px-4 py-2 rounded-lg border border-gray-300 focus:border-brand-petrole outline-none bg-white"
             >
               <option value="">Tous les parcours</option>
               <option value="confiance">Maths Confiance</option>
@@ -187,14 +240,22 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Actions */}
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-lg font-bold text-brand-petrole font-display">
+            Préinscriptions ({preinscriptionsFiltrees.length})
+          </h2>
+          <button
+            onClick={exportCSV}
+            className="flex items-center space-x-2 px-4 py-2 bg-brand-petrole text-white rounded-lg hover:bg-brand-petrole/90 transition shadow-sm"
+          >
+            <Download size={18} />
+            <span>Exporter CSV</span>
+          </button>
+        </div>
+
         {/* Liste des préinscriptions */}
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-bold text-brand-petrole font-display">
-              Préinscriptions ({preinscriptionsFiltrees.length})
-            </h2>
-          </div>
-
           {loading ? (
             <div className="p-12 text-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-petrole mx-auto"></div>
@@ -223,7 +284,7 @@ export default function AdminDashboard() {
 
 function StatCard({ icon: Icon, label, value, color }: any) {
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm">
+    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
       <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center mb-3`}>
         <Icon className="text-white" size={22} />
       </div>
@@ -242,11 +303,11 @@ function PreinscriptionCard({ preinscription: p, onUpdateStatut }: any) {
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         {/* Infos élève */}
         <div className="flex-1">
-          <div className="flex items-center space-x-3 mb-2">
+          <div className="flex items-center space-x-3 mb-3">
             <h3 className="text-lg font-bold text-brand-petrole font-display">
               {p.eleves?.prenom || "Prénom inconnu"}
             </h3>
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 ${statutActuel.color}`}>
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 border ${statutActuel.color}`}>
               <StatutIcon size={12} />
               <span>{statutActuel.label}</span>
             </span>
@@ -259,7 +320,7 @@ function PreinscriptionCard({ preinscription: p, onUpdateStatut }: any) {
             </div>
             <div className="flex items-center space-x-2 text-brand-anthracite/80">
               <TrendingUp size={14} className="text-brand-orange" />
-              <span><strong>Parcours :</strong> {p.parcours}</span>
+              <span><strong>Parcours :</strong> {PARCOURS_LABELS[p.parcours] || p.parcours}</span>
             </div>
             <div className="flex items-center space-x-2 text-brand-anthracite/80">
               <UserCheck size={14} className="text-brand-orange" />
@@ -286,7 +347,7 @@ function PreinscriptionCard({ preinscription: p, onUpdateStatut }: any) {
           {p.besoins?.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {p.besoins.map((b: string) => (
-                <span key={b} className="px-2 py-1 bg-brand-petrole-pale text-brand-petrole text-xs rounded-full">
+                <span key={b} className="px-2 py-1 bg-brand-petrole-pale text-brand-petrole text-xs rounded-full border border-brand-petrole/20">
                   {b}
                 </span>
               ))}
