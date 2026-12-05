@@ -19,6 +19,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
+		  <div className="text-xs text-brand-gray">Collège & Lycée · Strasbourg</div>
           <Link href="/" className="flex items-center space-x-2">
             <div className="w-10 h-10 bg-brand-blue rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-xl">É</span>

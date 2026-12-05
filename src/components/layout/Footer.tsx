@@ -7,6 +7,10 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid md:grid-cols-4 gap-8">
           {/* Logo & Description */}
+		  <p className="text-white/70 mb-4 max-w-md">
+  Des cours de mathématiques en petits groupes, du collège au lycée, 
+  avec un accompagnement adapté et un suivi individuel.
+</p>
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
               <div className="w-10 h-10 bg-brand-gold rounded-lg flex items-center justify-center">
