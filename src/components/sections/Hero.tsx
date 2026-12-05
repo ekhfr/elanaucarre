@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -32,19 +33,17 @@ export function Hero() {
           </div>
 
           {/* Image placeholder */}
-          <div className="hidden md:block animate-fade-in">
-            <div className="relative aspect-square bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20 flex items-center justify-center">
-              <div className="text-center p-8">
-                <div className="text-8xl mb-4">📐</div>
-                <p className="text-xl font-semibold">Vos photos ici</p>
-                <p className="text-sm text-blue-100 mt-2">
-                  Remplacez par une photo d'ambiance<br />
-                  (dossier /public/photos/)
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+<div className="hidden md:block animate-fade-in">
+  <div className="relative aspect-square rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20">
+    <Image
+      src="/photos/photo1.jpg"
+      alt="Séance de mathématiques en petit groupe à Strasbourg"
+      fill
+      className="object-cover"
+      priority
+    />
+  </div>
+</div>        </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-8 mt-16 pt-16 border-t border-white/20">
