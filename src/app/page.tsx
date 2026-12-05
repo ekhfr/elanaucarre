@@ -7,13 +7,13 @@ import { CTA } from "@/components/sections/CTA";
 
 export default function Home() {
   return (
-    <>
+    <div className="min-h-screen">
       <Hero />
       <Parcours />
       <Formule />
       <Deroulement />
       <Gallery />
       <CTA />
-    </>
+    </div>
   );
 }
