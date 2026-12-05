@@ -23,7 +23,7 @@ export default function ContactPage() {
             <div className="p-6">
               <Phone className="mx-auto text-brand-blue mb-4" size={40} />
               <h3 className="font-bold text-brand-ink mb-2">Téléphone</h3>
-              <a href="tel:+33600000000" className="text-brand-blue hover:underline">06 XX XX XX XX</a>
+              <a href="tel:+33600000000" className="text-brand-blue hover:underline">06 51 42 01 02</a>
             </div>
             <div className="p-6">
               <MapPin className="mx-auto text-brand-blue mb-4" size={40} />
@@ -44,7 +44,7 @@ export default function ContactPage() {
               <h3 className="text-xl font-bold text-brand-ink mb-2">Éditeur du site</h3>
               <p className="text-brand-gray">
                 Association Élan au Carré<br/>
-                Siège social : [Adresse à compléter], Strasbourg<br/>
+                Siège social : 19 quai des Bateliers 67000, Strasbourg<br/>
                 Email : contact@elanaucarre.fr
               </p>
             </div>
@@ -63,7 +63,7 @@ export default function ContactPage() {
             <div>
               <h3 className="text-xl font-bold text-brand-ink mb-2">Hébergement</h3>
               <p className="text-brand-gray">
-                Ce site est hébergé par Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA.
+                
               </p>
             </div>
           </div>
