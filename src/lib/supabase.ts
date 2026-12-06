@@ -10,11 +10,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('❌ Variables Supabase manquantes !')
 }
 
-// Client standard (pour le formulaire public)
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
-
-// Client Auth (pour le dashboard admin)
-export const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
+// UN SEUL client qui fait tout : formulaire public + auth admin
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
