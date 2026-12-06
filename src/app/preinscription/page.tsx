@@ -49,6 +49,7 @@ export default function PreinscriptionPage() {
     setErrorMsg("");
 
     try {
+      // 1. Création de la fiche élève
       const { data: eleveData, error: eleveError } = await supabase
         .from("eleves")
         .insert([
@@ -63,6 +64,7 @@ export default function PreinscriptionPage() {
 
       if (eleveError) throw eleveError;
 
+      // 2. Création de la préinscription liée à l'élève
       const { error: preinscError } = await supabase.from("preinscriptions").insert([
         {
           responsable_nom: formData.responsableNom,
@@ -80,21 +82,24 @@ export default function PreinscriptionPage() {
 
       if (preinscError) throw preinscError;
 
-  // 3. Envoi des emails
-  try {
-    await fetch("/api/send-email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
-    });
-  } catch (emailError) {
-    console.error("Erreur envoi email (non bloquant):", emailError);
-    // On ne bloque pas le succès si l'email échoue
-  }
+      // 3. Envoi des emails (non bloquant - ne bloque pas le succès si échec)
+      try {
+        const emailResponse = await fetch("/api/send-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        });
+        
+        if (!emailResponse.ok) {
+          console.warn("Emails non envoyés (non bloquant)");
+        }
+      } catch (emailError) {
+        console.error("Erreur envoi email (non bloquant):", emailError);
+      }
 
-  // 4. Succès
-  setIsSubmitting(false);
-  setIsSubmitted(true);
+      // 4. Succès
+      setIsSubmitting(false);
+      setIsSubmitted(true);
     } catch (error) {
       console.error("Erreur lors de l'envoi :", error);
       setErrorMsg("Une erreur est survenue lors de l'envoi. Veuillez réessayer ou nous contacter par email.");
