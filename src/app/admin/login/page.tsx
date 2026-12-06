@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabaseAuth } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { Lock, Mail, LogIn, AlertCircle } from "lucide-react";
 
 export default function LoginPage() {
@@ -17,7 +17,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { data, error } = await supabaseAuth.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
