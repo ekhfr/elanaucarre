@@ -10,22 +10,22 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          blue: "#1E3A8A",
-          "blue-light": "#3B82F6",
-          gold: "#F59E0B",
-          "gold-light": "#FCD34D",
-          ink: "#0F172A",
-          soft: "#F8FAFC",
-          gray: "#64748B",
+          // Piste A - L'Élan²
+          petrole: "#0E4D5C",
+          "petrole-pale": "#EAF2F4",
+          orange: "#F28C38",
+          anthracite: "#2B2F3A",
+          vert: "#2BB673",
+          white: "#FFFFFF",
         },
       },
       fontFamily: {
-        serif: ["var(--font-fraunces)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ["Inter", "sans-serif"],
+        display: ["Outfit", "sans-serif"],
       },
       animation: {
-        "fade-in": "fadeIn 0.6s ease-out both",
-        "slide-up": "slideUp 0.6s ease-out both",
+        "fade-in": "fadeIn 0.6s ease-out",
+        "slide-up": "slideUp 0.6s ease-out",
       },
       keyframes: {
         fadeIn: {
