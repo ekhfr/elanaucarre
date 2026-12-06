@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabaseAuth } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { 
   LogOut, Users, Calendar, TrendingUp, Filter, 
   Mail, Phone, BookOpen, Clock, CheckCircle, 
@@ -57,7 +57,7 @@ export default function AdminDashboard() {
   }, []);
 
   const checkUser = async () => {
-    const { data: { session } } = await supabaseAuth.auth.getSession();
+    const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       router.push("/admin/login");
       return;
@@ -68,7 +68,7 @@ export default function AdminDashboard() {
 
   const loadPreinscriptions = async () => {
     setLoading(true);
-    const { data, error } = await supabaseAuth
+    const { data, error } = await supabase
       .from("preinscriptions")
       .select(`
         *,
@@ -85,12 +85,12 @@ export default function AdminDashboard() {
   };
 
   const handleLogout = async () => {
-    await supabaseAuth.auth.signOut();
+    await supabase.auth.signOut();
     router.push("/admin/login");
   };
 
   const updateStatut = async (id: string, nouveauStatut: string) => {
-    const { error } = await supabaseAuth
+    const { error } = await supabase
       .from("preinscriptions")
       .update({ statut: nouveauStatut })
       .eq("id", id);
