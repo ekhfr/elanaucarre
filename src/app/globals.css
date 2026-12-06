@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   html {
@@ -10,32 +10,36 @@
   }
   
   body {
-    @apply font-sans text-brand-ink bg-white antialiased;
+    @apply font-sans text-brand-anthracite bg-white antialiased;
   }
 
   h1, h2, h3, h4 {
-    @apply font-serif;
+    @apply font-display;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-brand-blue text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-blue-light transition-all duration-300 shadow-lg hover:shadow-xl inline-flex items-center justify-center;
+    @apply bg-brand-orange text-brand-anthracite px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-all duration-300 shadow-lg hover:shadow-xl inline-flex items-center justify-center;
   }
 
   .btn-secondary {
-    @apply bg-brand-gold text-brand-ink px-6 py-3 rounded-lg font-semibold hover:bg-brand-gold-light transition-all duration-300 shadow-lg hover:shadow-xl inline-flex items-center justify-center;
+    @apply bg-brand-petrole text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-petrole/90 transition-all duration-300 shadow-lg hover:shadow-xl inline-flex items-center justify-center;
   }
 
   .btn-outline {
-    @apply border-2 border-brand-blue text-brand-blue px-6 py-3 rounded-lg font-semibold hover:bg-brand-blue hover:text-white transition-all duration-300 inline-flex items-center justify-center;
+    @apply border-2 border-brand-petrole text-brand-petrole px-6 py-3 rounded-lg font-semibold hover:bg-brand-petrole hover:text-white transition-all duration-300 inline-flex items-center justify-center;
   }
 
   .section-title {
-    @apply text-3xl md:text-4xl lg:text-5xl font-bold text-brand-ink mb-4 text-center;
+    @apply text-3xl md:text-4xl lg:text-5xl font-bold text-brand-petrole mb-4 text-center font-display;
   }
 
   .section-subtitle {
-    @apply text-lg md:text-xl text-brand-gray mb-12 text-center max-w-2xl mx-auto;
+    @apply text-lg md:text-xl text-brand-anthracite/70 mb-12 text-center max-w-2xl mx-auto;
+  }
+
+  .encadre {
+    @apply bg-brand-petrole-pale border-l-4 border-brand-petrole p-6 rounded-r-xl;
   }
 }
