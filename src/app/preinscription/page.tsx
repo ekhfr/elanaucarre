@@ -82,7 +82,7 @@ export default function PreinscriptionPage() {
 
       if (preinscError) throw preinscError;
 
-      // 3. Envoi des emails (non bloquant - ne bloque pas le succès si échec)
+      // 3. Envoi des emails (non bloquant)
       try {
         const emailResponse = await fetch("/api/send-email", {
           method: "POST",
@@ -92,6 +92,8 @@ export default function PreinscriptionPage() {
         
         if (!emailResponse.ok) {
           console.warn("Emails non envoyés (non bloquant)");
+        } else {
+          console.log("Emails envoyés avec succès");
         }
       } catch (emailError) {
         console.error("Erreur envoi email (non bloquant):", emailError);
